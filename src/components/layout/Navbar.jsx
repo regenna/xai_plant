@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Leaf, ScanLine, BookOpen, LayoutDashboard, LogIn, LogOut, User, ChevronDown, BrainCircuit } from 'lucide-react';
+import { Leaf, ScanLine, BookOpen, LayoutDashboard, LogIn, LogOut, User, ChevronDown, BrainCircuit, MessageSquare } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import useAuthStore from '../../store/useAuthStore';
 import './Navbar.css';
@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { to: '/predict',   label: 'Nhận diện', icon: ScanLine },
   { to: '/compare',   label: 'So sánh',   icon: BrainCircuit },
   { to: '/knowledge', label: 'Tra cứu',   icon: BookOpen },
+  { to: '/chat',      label: 'Hỏi đáp AI', icon: MessageSquare },
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
 ];
 

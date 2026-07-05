@@ -19,6 +19,7 @@ export default function GeminiChatbot() {
   const [available, setAvailable] = useState(null); // null=loading, true/false
   const messagesEndRef = useRef(null);
   const inputRef       = useRef(null);
+  const sendMessageRef = useRef(null);
 
   // Kiểm tra server Gemini có sẵn không
   useEffect(() => {
@@ -118,6 +119,24 @@ export default function GeminiChatbot() {
       setLoading(false);
     }
   };
+
+  // Cập nhật ref cho sendMessage để dùng trong event listener
+  useEffect(() => {
+    sendMessageRef.current = sendMessage;
+  }, [sendMessage]);
+
+  // Lắng nghe sự kiện để mở chat từ bên ngoài
+  useEffect(() => {
+    const handleOpenChat = (event) => {
+      setOpen(true);
+      const plantName = event.detail?.plant;
+      if (plantName && sendMessageRef.current) {
+        sendMessageRef.current(`Cho tôi hỏi về cây ${plantName}`);
+      }
+    };
+    window.addEventListener('open-gemini-chat', handleOpenChat);
+    return () => window.removeEventListener('open-gemini-chat', handleOpenChat);
+  }, []);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {

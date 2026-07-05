@@ -1,7 +1,10 @@
 import { Leaf, Mail, ExternalLink } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 
 export default function Footer() {
+  const location = useLocation();
+  if (location.pathname === '/chat') return null;
+
   return (
     <footer className="footer">
       <div className="container">

@@ -14,6 +14,7 @@ import Knowledge from './pages/Knowledge';
 import Dashboard from './pages/Dashboard';
 import Profile   from './pages/Profile';
 import { default as Login, Register } from './pages/Login';
+import Chatbot   from './pages/Chatbot';
 
 export default function App() {
   const { init } = useAuthStore();
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="/profile"   element={<Profile />} />
         <Route path="/login"     element={<Login />} />
         <Route path="/register"  element={<Register />} />
+        <Route path="/chat"      element={<Chatbot />} />
         {/* 404 */}
         <Route path="*" element={
           <div className="page-wrapper flex items-center justify-center" style={{ textAlign: 'center' }}>

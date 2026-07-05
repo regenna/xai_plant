@@ -6,9 +6,9 @@ import { chatApi } from '../api/chat';
 import useAuthStore from '../store/useAuthStore';
 
 const SUGGESTIONS = [
-  'Dinh lang co tac dung gi?',
-  'Cach dung gung tri cam?',
-  'Ngai cuu dung de lam gi?',
+  'Đinh lăng có tác dụng gì?',
+  'Cách dùng gừng trị cảm?',
+  'Ngải cứu dùng để làm gì?',
 ];
 
 export default function Chatbot() {
@@ -145,19 +145,19 @@ export default function Chatbot() {
   );
 
   return (
-    <div className="page-wrapper" style={{ display: 'flex' }}>
+    <div className="page-wrapper" style={{ display: 'flex', height: '100vh', overflow: 'hidden', paddingBottom: 0 }}>
       {user && (
         <aside className="chat-sidebar">
           <div className="chat-sidebar-header">
-            <span className="font-semibold">Lich su chat</span>
-            <button className="btn btn-primary btn-sm" onClick={newChat}><Plus size={14} /> Moi</button>
+            <span className="font-semibold">Lịch sử chat</span>
+            <button className="btn btn-primary btn-sm" onClick={newChat}><Plus size={14} /> Mới</button>
           </div>
           <div className="chat-sessions">
-            {sessions.length === 0 && <p className="text-sm text-muted" style={{ padding: '12px 16px' }}>Chua co phien chat</p>}
+            {sessions.length === 0 && <p className="text-sm text-muted" style={{ padding: '12px 16px' }}>Chưa có phiên chat nào</p>}
             {sessions.map((s) => (
               <div key={s.id} className={`chat-session-item ${activeSession === s.id ? 'active' : ''}`} onClick={() => loadSession(s.id)}>
                 <MessageSquare size={14} style={{ flexShrink: 0 }} />
-                <span className="session-title">{s.title || `Phien #${s.id}`}</span>
+                <span className="session-title">{s.title || `Phiên #${s.id}`}</span>
                 <button className="session-delete" onClick={(e) => deleteSession(s.id, e)}><Trash2 size={12} /></button>
               </div>
             ))}
@@ -169,17 +169,17 @@ export default function Chatbot() {
         <div className="chat-topbar">
           <div className="flex items-center gap-2">
             <Bot size={18} style={{ color: 'var(--primary)' }} />
-            <span className="font-semibold">Chatbot Thao Duoc AI</span>
+            <span className="font-semibold">Chatbot Thảo Dược AI</span>
           </div>
           <div className={`flex items-center gap-1 text-sm ${llmAvail ? 'text-primary' : 'text-muted'}`}>
             {llmAvail ? <Wifi size={14} /> : <WifiOff size={14} />}
-            {llmAvail ? 'LLM ket noi' : 'Che do Demo'}
+            {llmAvail ? 'AI Đã kết nối' : 'Chế độ Demo'}
           </div>
         </div>
 
         {plantContext && (
           <div className="chat-context">
-            Dang hoi ve: <strong>{plantContext}</strong>
+            Đang hỏi về: <strong>{plantContext}</strong>
           </div>
         )}
 
@@ -187,8 +187,8 @@ export default function Chatbot() {
           {messages.length === 0 && (
             <div style={{ textAlign: 'center', padding: '60px 24px' }}>
               <Bot size={56} style={{ color: 'var(--primary-pale)', margin: '0 auto 16px' }} />
-              <h3 style={{ marginBottom: 8 }}>Xin chao! Toi la chatbot Thao Duoc AI</h3>
-              <p className="text-muted text-sm">Hoi toi ve cay thuoc, cong dung, cach su dung bang tieng Viet</p>
+              <h3 style={{ marginBottom: 8 }}>Xin chào! Tôi là Trợ lý Thảo Dược AI</h3>
+              <p className="text-muted text-sm">Hãy đặt câu hỏi về cây thuốc, công dụng hoặc cách dùng bằng tiếng Việt</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 20 }}>
                 {SUGGESTIONS.map((q) => (
                   <button key={q} className="btn btn-outline btn-sm" onClick={() => setInput(q)}>{q}</button>
@@ -226,7 +226,7 @@ export default function Chatbot() {
             <textarea
               className="chat-input"
               rows={1}
-              placeholder="Nhap cau hoi ve cay thuoc..."
+              placeholder="Nhập câu hỏi của bạn về cây thuốc..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
@@ -236,7 +236,7 @@ export default function Chatbot() {
             </button>
           </div>
           <p className="text-xs text-muted" style={{ textAlign: 'center', marginTop: 6 }}>
-            Enter de gui, Shift+Enter de xuong dong
+            Nhấn Enter để gửi, Shift+Enter để xuống dòng
           </p>
         </div>
       </div>

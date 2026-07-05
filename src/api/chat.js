@@ -3,14 +3,14 @@ import client from './client';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export const chatApi = {
-  send:           (data)      => client.post('/api/chat', data),
-  getSessions:    ()          => client.get('/api/chat/sessions'),
-  getMessages:    (sessionId) => client.get(`/api/chat/sessions/${sessionId}/messages`),
-  deleteSession:  (sessionId) => client.delete(`/api/chat/sessions/${sessionId}`),
-  getStatus:      ()          => client.get('/api/chat/status'),
+  send:           (data)      => client.post('/api/gemini-chat', data),
+  getSessions:    ()          => client.get('/api/gemini-chat/sessions'),
+  getMessages:    (sessionId) => client.get(`/api/gemini-chat/sessions/${sessionId}/messages`),
+  deleteSession:  (sessionId) => client.delete(`/api/gemini-chat/sessions/${sessionId}`),
+  getStatus:      ()          => client.get('/api/gemini-chat/status'),
 
   /**
-   * Streaming chat: gọi /api/chat/stream và đọc SSE token từng chữ.
+   * Streaming chat: gọi /api/gemini-chat/stream và đọc SSE token từng chữ.
    * @param {object} data  - { message, session_id }
    * @param {function} onToken - callback(token: string)
    * @returns {Promise<{session_id: number}>}
@@ -20,7 +20,7 @@ export const chatApi = {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    const response = await fetch(`${API_BASE}/api/chat/stream`, {
+    const response = await fetch(`${API_BASE}/api/gemini-chat/stream`, {
       method: 'POST',
       headers,
       body: JSON.stringify(data),

@@ -15,6 +15,8 @@ export default function Dashboard() {
   const [history, setHistory] = useState([]);
   const [models, setModels] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [modalTab, setModalTab] = useState('image');
 
   const isAdmin = user?.role === 'admin';
   const activeTab = isAdmin ? tab : 'history';
@@ -111,7 +113,7 @@ export default function Dashboard() {
                   </thead>
                   <tbody>
                     {history.map(h => (
-                      <tr key={h.id}>
+                      <tr key={h.id} onClick={() => { setSelectedItem(h); setModalTab('image'); }} style={{ cursor: 'pointer' }}>
                         <td>
                           <img
                             src={`${API_BASE}${h.image_path}`}
@@ -281,6 +283,141 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      {selectedItem && (
+        <div className="modal-overlay" onClick={() => setSelectedItem(null)}>
+          <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '520px', borderRadius: '16px', overflowY: 'auto' }}>
+            <div className="modal-header" style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--primary-dark)' }}>Chi tiết lịch sử nhận diện</h3>
+              <button onClick={() => setSelectedItem(null)} style={{ fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer', background: 'none', border: 'none' }}>✕</button>
+            </div>
+            
+            <div className="modal-body" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {selectedItem.gradcam_path && (
+                <div style={{ display: 'flex', gap: '8px', background: 'var(--surface-2)', padding: '4px', borderRadius: '8px', border: '1px solid var(--border)' }}>
+                  <button
+                    onClick={() => setModalTab('image')}
+                    style={{
+                      flex: 1,
+                      padding: '8px 12px',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      borderRadius: '6px',
+                      border: 'none',
+                      cursor: 'pointer',
+                      background: modalTab === 'image' ? 'var(--primary)' : 'transparent',
+                      color: modalTab === 'image' ? 'white' : 'var(--text-muted)',
+                      transition: 'all 0.2s ease'
+                    }}
+                  >
+                    Ảnh chụp gốc
+                  </button>
+                  <button
+                    onClick={() => setModalTab('gradcam')}
+                    style={{
+                      flex: 1,
+                      padding: '8px 12px',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      borderRadius: '6px',
+                      border: 'none',
+                      cursor: 'pointer',
+                      background: modalTab === 'gradcam' ? 'var(--primary)' : 'transparent',
+                      color: modalTab === 'gradcam' ? 'white' : 'var(--text-muted)',
+                      transition: 'all 0.2s ease'
+                    }}
+                  >
+                    Giải thích AI (Grad-CAM)
+                  </button>
+                </div>
+              )}
+
+              <div style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--border)' }}>
+                <img
+                  src={`${API_BASE}${modalTab === 'gradcam' ? selectedItem.gradcam_path : selectedItem.image_path}`}
+                  alt={selectedItem.predicted_class}
+                  style={{ width: '100%', height: '260px', objectFit: 'cover' }}
+                  onError={e => { e.target.src = 'https://placehold.co/600x400?text=Kh%C3%B4ng+t%C3%ACm+th%E1%BA%A5y+%E1%BA%A3nh'; }}
+                />
+                {(selectedItem.is_unknown === 'true' || selectedItem.is_unknown === true) && (
+                  <span className="badge badge-red" style={{ position: 'absolute', top: 12, right: 12, boxShadow: 'var(--shadow-sm)' }}>Unknown</span>
+                )}
+              </div>
+
+              <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid #edf2f7' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <div>
+                    <span className="text-xs text-muted" style={{ letterSpacing: '0.5px', textTransform: 'uppercase' }}>KẾT QUẢ DỰ ĐOÁN</span>
+                    <h3 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--primary-dark)', margin: '4px 0 0 0' }}>
+                      {selectedItem.predicted_class}
+                    </h3>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <span className="text-xs text-muted" style={{ display: 'block' }}>ĐỘ TIN CẬY</span>
+                    <strong style={{ fontSize: '20px', fontWeight: 800, color: selectedItem.confidence >= 0.8 ? 'var(--success)' : selectedItem.confidence >= 0.5 ? 'var(--warning)' : 'var(--danger)' }}>
+                      {(selectedItem.confidence * 100).toFixed(1)}%
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="conf-bar-track" style={{ height: '8px', background: '#e2e8f0', borderRadius: '99px', overflow: 'hidden', marginBottom: 4 }}>
+                  <div
+                    className={`conf-bar-fill ${
+                      selectedItem.confidence >= 0.8
+                        ? 'conf-high'
+                        : selectedItem.confidence >= 0.5
+                        ? 'conf-mid'
+                        : 'conf-low'
+                    }`}
+                    style={{ height: '100%', width: `${selectedItem.confidence * 100}%`, borderRadius: '99px' }}
+                  />
+                </div>
+              </div>
+
+              <div className="grid-2" style={{ gap: '12px' }}>
+                <div style={{ background: 'var(--surface-2)', padding: '12px', borderRadius: '10px', border: '1px solid var(--border)' }}>
+                  <span className="text-xs text-muted" style={{ display: 'block', marginBottom: 4 }}>MÔ HÌNH SỬ DỤNG</span>
+                  <strong className="text-sm" style={{ color: '#334155' }}>{selectedItem.model_id || '–'}</strong>
+                </div>
+                <div style={{ background: 'var(--surface-2)', padding: '12px', borderRadius: '10px', border: '1px solid var(--border)' }}>
+                  <span className="text-xs text-muted" style={{ display: 'block', marginBottom: 4 }}>THỜI GIAN SUY LUẬN</span>
+                  <strong className="text-sm" style={{ color: '#334155' }}>{selectedItem.inference_time_ms ? `${selectedItem.inference_time_ms.toFixed(1)} ms` : '–'}</strong>
+                </div>
+              </div>
+
+              <div style={{ fontSize: '13px', color: 'var(--text-muted)', borderTop: '1px dashed var(--border)', paddingTop: 12 }}>
+                📅 Thực hiện lúc: {new Date(selectedItem.created_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+              </div>
+            </div>
+
+            <div className="modal-footer" style={{ padding: '16px 20px', borderTop: '1px solid var(--border)', background: '#f8fafc', gap: '12px', display: 'flex', justifyContent: 'flex-end' }}>
+              {!(selectedItem.is_unknown === 'true' || selectedItem.is_unknown === true) && (
+                <>
+                  <button
+                    className="btn btn-outline btn-sm"
+                    onClick={() => {
+                      navigate(`/knowledge?q=${encodeURIComponent(selectedItem.predicted_class)}`);
+                      setSelectedItem(null);
+                    }}
+                  >
+                    Tra cứu dược liệu
+                  </button>
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      navigate(`/chat?plant=${encodeURIComponent(selectedItem.predicted_class)}`);
+                      setSelectedItem(null);
+                    }}
+                  >
+                    Hỏi Chatbot
+                  </button>
+                </>
+              )}
+              <button className="btn btn-ghost btn-sm" onClick={() => setSelectedItem(null)}>Đóng</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
